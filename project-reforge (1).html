@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Project Reforge — Brett</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#0A0A0A; --surface:#111111; --surface2:#161616; --border:#1E1E1E; --text:#F0EDE8; --muted:#888; --dim:#555; }
+  html { scroll-behavior: smooth; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; -webkit-font-smoothing:antialiased; }
+  .bebas { font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; }
+
+  .hero { background:linear-gradient(145deg,#0A0A0A 0%,#111 60%,#0A0A0A 100%); padding:52px 20px 36px; border-bottom:3px solid #FF4D00; position:relative; overflow:hidden; transition:border-color 0.4s; }
+  .hero-tag { display:inline-block; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:4px 10px; border-radius:4px; background:rgba(255,77,0,0.15); color:#FF4D00; margin-bottom:14px; transition:background 0.4s,color 0.4s; }
+  .hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(62px,18vw,100px); line-height:0.88; letter-spacing:3px; margin-bottom:10px; }
+  .hero-sub { color:var(--muted); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; }
+  .hero-tagline { color:#BBB; font-size:14px; font-style:italic; margin-top:14px; line-height:1.5; }
+
+  .section { padding:28px 20px; }
+  .section-title { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--muted); letter-spacing:2px; margin-bottom:14px; }
+  .philo-item { border-left:2px solid #2A2A2A; padding-left:14px; font-size:13px; line-height:1.75; color:#CCC; margin-bottom:12px; }
+
+  .day-selector { padding:0 20px 20px; }
+  .day-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .day-btn { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px 4px; text-align:center; cursor:pointer; transition:all 0.2s; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .day-btn:active { transform:scale(0.95); }
+  .day-btn.active { border-color:var(--btn-color); background:var(--btn-bg); }
+  .day-btn .icon { font-size:20px; display:block; margin-bottom:4px; }
+  .day-btn .day-label { font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:1px; color:#CCC; }
+  .day-btn.active .day-label { color:#fff; }
+  .day-btn .weekday { font-size:9px; color:var(--muted); margin-top:2px; letter-spacing:1px; }
+  .day-btn.active .weekday { color:rgba(255,255,255,0.7); }
+
+  .day-panel { padding:0 20px; display:none; }
+  .day-panel.active { display:block; animation:fadeUp 0.3s ease forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .day-header { background:var(--surface); border:1px solid var(--day-color); border-radius:14px; padding:22px 20px; margin-bottom:12px; position:relative; overflow:hidden; }
+  .day-header::after { content:''; position:absolute; top:-20px; right:-20px; width:160px; height:160px; background:radial-gradient(circle,var(--day-glow) 0%,transparent 70%); pointer-events:none; }
+  .day-pill { display:inline-block; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:3px 10px; border-radius:4px; margin-bottom:10px; }
+  .day-focus { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:2px; margin-bottom:14px; line-height:1.05; }
+  .warmup-box { background:var(--bg); border-radius:8px; padding:12px 14px; border-left:3px solid var(--day-color); }
+  .warmup-label { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
+  .warmup-text { font-size:13px; color:#CCC; line-height:1.6; }
+
+  .block { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .block-header { padding:14px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:opacity 0.15s; }
+  .block-header:active { opacity:0.75; }
+  .block-header-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .block-type-tag { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:3px 8px; border-radius:3px; }
+  .block-name { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:1px; color:#EEE; }
+  .chevron { color:var(--dim); font-size:13px; transition:transform 0.25s; flex-shrink:0; }
+  .chevron.open { transform:rotate(180deg); }
+  .block-body { display:none; }
+  .block-body.open { display:block; }
+  .block-note { font-size:12px; color:var(--muted); padding:8px 16px 10px; border-bottom:1px solid var(--border); font-style:italic; line-height:1.5; border-top:1px solid var(--border); }
+
+  .ex-table-head { display:grid; grid-template-columns:1fr 48px 80px; padding:7px 16px; font-size:9px; color:#444; letter-spacing:2px; text-transform:uppercase; border-bottom:1px solid var(--border); }
+  .ex-row { display:grid; grid-template-columns:1fr 48px 80px; padding:13px 16px; border-bottom:1px solid #151515; align-items:start; }
+  .ex-row:last-child { border-bottom:none; }
+  .ex-name { font-size:13px; font-weight:500; color:var(--text); line-height:1.4; }
+  .ex-note { font-size:11px; color:#666; font-style:italic; margin-top:3px; line-height:1.4; }
+  .ex-sets { font-size:13px; font-weight:600; }
+  .ex-reps { font-size:12px; color:#AAA; line-height:1.4; }
+
+  .set-tracker { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .set-dot { width:28px; height:28px; border-radius:50%; border:2px solid #2A2A2A; background:transparent; cursor:pointer; transition:all 0.15s; -webkit-tap-highlight-color:transparent; touch-action:manipulation; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; user-select:none; }
+  .set-dot:active { transform:scale(0.82); }
+
+  .rules-section { padding:0 20px 20px; }
+  .rule-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:8px; display:flex; gap:14px; align-items:flex-start; }
+  .rule-title { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:1.5px; color:#FFB800; min-width:120px; padding-top:1px; flex-shrink:0; }
+  .rule-text { font-size:13px; color:#BBB; line-height:1.65; }
+
+  .reset-btn { display:block; width:calc(100% - 40px); margin:0 20px 16px; padding:14px; background:transparent; border:1px solid #222; border-radius:10px; color:#444; font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .reset-btn:active { background:#1A1A1A; color:#666; }
+
+  .footer { text-align:center; padding:28px 20px 48px; border-top:1px solid var(--border); margin:20px 20px 0; }
+  .footer p { font-size:11px; color:#333; letter-spacing:1px; line-height:1.8; }
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <div class="hero-tag" id="heroTag">Custom Program • Brett</div>
+  <h1 class="bebas">PROJECT<br>REFORGE</h1>
+  <p class="hero-sub">5-Day Strength & Conditioning Block</p>
+  <p class="hero-tagline">"Built for a 10-year vet who's ready to feel dangerous again."</p>
+</div>
+
+<div class="section">
+  <div class="section-title bebas">The Philosophy</div>
+  <div class="philo-item">This is NOT a bro split. Every session has a primary strength focus, a hypertrophy superset block, and a conditioning finisher. You'll never do two sessions that feel the same.</div>
+  <div class="philo-item">Your hamstring tear is respected — no heavy deadlifts, no sprinting, no high-load hip hinge in the first 4 weeks. We rebuild posterior chain strength intelligently through controlled ROM work.</div>
+  <div class="philo-item">Cardio is woven INTO sessions as finishers — not bolted on. You enjoy it, so we use it as a reward that also strips fat.</div>
+</div>
+
+<div class="day-selector">
+  <div class="section-title bebas" style="margin-bottom:14px;">Select Your Day</div>
+  <div class="day-grid" id="dayGrid"></div>
+</div>
+
+<div id="dayPanels"></div>
+
+<div class="rules-section">
+  <div class="section-title bebas">Program Rules</div>
+  <div class="rule-card"><div class="rule-title">Progressive Overload</div><div class="rule-text">Add weight when you hit the TOP of the rep range for 2 consecutive sessions.</div></div>
+  <div class="rule-card"><div class="rule-title">Hamstring Protocol</div><div class="rule-text">Weeks 1–4: keep RDL and Nordic curl light & controlled. Week 5+: begin progressive loading based on feel. No pain = progress.</div></div>
+  <div class="rule-card"><div class="rule-title">Deload</div><div class="rule-text">Every 4th week: drop all weights by 40%, same exercises. Mandatory — not optional.</div></div>
+  <div class="rule-card"><div class="rule-title">Cardio Days</div><div class="rule-text">Saturday: 30–45 min enjoyable cardio (bike, swim, hike — your call). Sunday: full rest.</div></div>
+</div>
+
+<button class="reset-btn" onclick="resetAllSets()">↺ Reset All Set Trackers</button>
+
+<div class="footer">
+  <p>PROJECT REFORGE • Custom Program • Built for Brett<br>Reassess & progress every 4 weeks.<br>The hamstring is an investment, not a setback.</p>
+</div>
+
+<script>
+const days = [
+  {
+    day:"DAY 1", label:"MON", icon:"🔥",
+    focus:"PUSH — Strength Emphasis",
+    color:"#FF4D00", accent:"#FF8C66", glow:"rgba(255,77,0,0.18)",
+    warmup:"5 min incline treadmill walk + band pull-aparts 2×15 + shoulder CARs",
+    blocks:[
+      { name:"BLOCK A — STRENGTH", type:"strength", note:"Rest 2–3 min between sets",
+        exercises:[
+          { name:"Barbell Bench Press", sets:5, reps:"4–6", note:"Controlled eccentric, pause 1s at chest" },
+          { name:"Overhead Press (Barbell or DB)", sets:4, reps:"5–7", note:"Strict — no leg drive" }
+        ]
+      },
+      { name:"BLOCK B — HYPERTROPHY SUPERSET", type:"superset", note:"Superset A1/A2 — rest 60–90s between pairs",
+        exercises:[
+          { name:"A1: Incline DB Press", sets:3, reps:"10–12", note:"" },
+          { name:"A2: Cable Lateral Raise", sets:3, reps:"15", note:"Slow & controlled" },
+          { name:"B1: Machine Chest Fly", sets:3, reps:"12–15", note:"Full stretch at bottom" },
+          { name:"B2: Rope Pushdown (Triceps)", sets:3, reps:"12–15", note:"Elbows pinned" }
+        ]
+      },
+      { name:"BLOCK C — FINISHER", type:"finisher", note:"10 minutes — push hard",
+        exercises:[
+          { name:"Battle Ropes", sets:5, reps:"30s on / 20s off", note:"Max effort each round" },
+          { name:"Cable Woodchop (High to Low)", sets:5, reps:"10 each side per round", note:"Explosive rotation — core drive" }
+        ]
+      }
+    ]
+  },
+  {
+    day:"DAY 2", label:"TUE", icon:"⚡",
+    focus:"PULL — Strength Emphasis",
+    color:"#0066FF", accent:"#66A3FF", glow:"rgba(0,102,255,0.18)",
+    warmup:"5 min row machine easy pace + scapular retractions 2×12 + dead hangs 3×20s",
+    blocks:[
+      { name:"BLOCK A — STRENGTH", type:"strength", note:"Rest 2–3 min between sets",
+        exercises:[
+          { name:"Weighted Pull-Ups", sets:5, reps:"4–6", note:"Full ROM — dead hang to chin over bar" },
+          { name:"Barbell Bent-Over Row", sets:4, reps:"6–8", note:"Chest supported if lower back sensitive" }
+        ]
+      },
+      { name:"BLOCK B — HYPERTROPHY SUPERSET", type:"superset", note:"Superset pairs — rest 60–90s",
+        exercises:[
+          { name:"A1: Cable Seated Row (wide grip)", sets:3, reps:"10–12", note:"Squeeze at peak" },
+          { name:"A2: Face Pulls", sets:3, reps:"15–20", note:"Elbows high — rear delt focus" },
+          { name:"B1: Incline DB Curl", sets:3, reps:"10–12", note:"Full stretch — no swinging" },
+          { name:"B2: Hammer Curl", sets:3, reps:"10–12", note:"Brachialis & brachioradialis" }
+        ]
+      },
+      { name:"BLOCK C — FINISHER", type:"finisher", note:"12 minutes steady state",
+        exercises:[
+          { name:"Row Machine", sets:1, reps:"12 min @ 75–80%", note:"Maintain stroke rate consistency" }
+        ]
+      }
+    ]
+  },
+  {
+    day:"DAY 3", label:"WED", icon:"🦵",
+    focus:"LEGS — Hamstring Rehab Focus",
+    color:"#00C87A", accent:"#66E8B3", glow:"rgba(0,200,122,0.18)",
+    warmup:"10 min bike easy + glute bridges 2×15 + leg swings + ankle circles",
+    blocks:[
+      { name:"BLOCK A — LOWER BODY STRENGTH", type:"strength", note:"⚠️ NO barbell squats — hack squat or leg press only. Protect the hamstring.",
+        exercises:[
+          { name:"Hack Squat Machine", sets:4, reps:"8–10", note:"Full depth, controlled" },
+          { name:"Bulgarian Split Squat (BW or light DB)", sets:3, reps:"10 each leg", note:"Short stride to bias quad" }
+        ]
+      },
+      { name:"BLOCK B — HAMSTRING REHAB", type:"superset", note:"🩺 Therapeutic AND hypertrophy — controlled, NOT heavy",
+        exercises:[
+          { name:"A1: Nordic Curl (band-assisted)", sets:3, reps:"6–8", note:"Eccentric only — lower over 4s" },
+          { name:"A2: Seated Leg Curl Machine", sets:3, reps:"12–15", note:"Light — feel the muscle belly" },
+          { name:"B1: Romanian Deadlift (light DB)", sets:3, reps:"12", note:"Hinge to mid-shin only — no deep stretch" },
+          { name:"B2: Glute Bridge on Bench", sets:3, reps:"15", note:"Pause 2s at top" }
+        ]
+      },
+      { name:"BLOCK C — FINISHER", type:"finisher", note:"Low impact — protect the hamstring",
+        exercises:[
+          { name:"Stationary Bike", sets:1, reps:"15 min @ moderate", note:"RPM 80–90, smooth pedal stroke" }
+        ]
+      }
+    ]
+  },
+  {
+    day:"DAY 4", label:"THU", icon:"💥",
+    focus:"ATHLETIC POWER DAY",
+    color:"#CC00FF", accent:"#E066FF", glow:"rgba(204,0,255,0.15)",
+    warmup:"5 min skip rope easy + hip circles + rotational med ball throws 2×8",
+    blocks:[
+      { name:"BLOCK A — EXPLOSIVE COMPOUNDS", type:"strength", note:"Power output is the goal — not max weight. Fast concentric every rep.",
+        exercises:[
+          { name:"Trap Bar Deadlift (moderate weight)", sets:5, reps:"3 explosive reps", note:"Fast up — reset between reps" },
+          { name:"Push Press (barbell)", sets:4, reps:"5", note:"Drive through legs — full lockout" },
+          { name:"Cable Woodchop (rotational)", sets:3, reps:"10 each side", note:"Explosive rotation — core power" }
+        ]
+      },
+      { name:"BLOCK B — FUNCTIONAL HYPERTROPHY", type:"superset", note:"Supersets — rest 90s",
+        exercises:[
+          { name:"A1: Single-Arm DB Row", sets:3, reps:"10–12 each", note:"Heavy — brace hard" },
+          { name:"A2: Landmine Press", sets:3, reps:"10 each arm", note:"Great for shoulder health" },
+          { name:"B1: Goblet Squat to Press", sets:3, reps:"12", note:"Fluid — one movement" },
+          { name:"B2: Ab Wheel Rollout", sets:3, reps:"10–12", note:"Don't let hips sag" }
+        ]
+      },
+      { name:"BLOCK C — EMOM FINISHER", type:"finisher", note:"EMOM — 10 minutes total",
+        exercises:[
+          { name:"Minute 1: Kettlebell Swings", sets:5, reps:"15 reps", note:"Hip hinge — glute drive" },
+          { name:"Minute 2: Box Step-Ups (low box)", sets:5, reps:"10 each leg", note:"Low height — hamstring safe" }
+        ]
+      }
+    ]
+  },
+  {
+    day:"DAY 5", label:"FRI", icon:"🏆",
+    focus:"UPPER BODY — Hypertrophy & Pump",
+    color:"#FFB800", accent:"#FFD966", glow:"rgba(255,184,0,0.15)",
+    warmup:"5 min light cardio + band pull-aparts + arm circles + thoracic extensions on foam roller",
+    blocks:[
+      { name:"BLOCK A — CHEST & BACK SUPERSET", type:"superset", note:"Antagonist superset — no rest between A1/A2, 90s after pair",
+        exercises:[
+          { name:"A1: Incline Barbell Press", sets:4, reps:"8–10", note:"Upper chest emphasis" },
+          { name:"A2: Wide Grip Cable Row", sets:4, reps:"10–12", note:"Elbows flare — lat focus" }
+        ]
+      },
+      { name:"BLOCK B — ARMS & SHOULDERS GIANT SET", type:"superset", note:"All 4 back to back — rest 2 min after each round. 3 rounds total.",
+        exercises:[
+          { name:"1: Cable Curl", sets:3, reps:"12", note:"" },
+          { name:"2: Skull Crusher (EZ Bar)", sets:3, reps:"12", note:"" },
+          { name:"3: DB Lateral Raise", sets:3, reps:"15", note:"" },
+          { name:"4: Rear Delt Fly (cable or machine)", sets:3, reps:"15", note:"" }
+        ]
+      },
+      { name:"BLOCK C — CORE & FINISHER", type:"finisher", note:"End strong — your weekly victory lap 🏆",
+        exercises:[
+          { name:"Cable Crunch", sets:3, reps:"15–20", note:"Slow — squeeze at bottom" },
+          { name:"Hanging Leg Raise", sets:3, reps:"12–15", note:"" },
+          { name:"Treadmill Incline Walk", sets:1, reps:"15 min @ 4mph / 10%", note:"Finish the week right" }
+        ]
+      }
+    ]
+  }
+];
+
+const typeStyles = {
+  strength:{ bg:"rgba(255,77,0,0.1)", border:"#FF4D00", label:"STRENGTH" },
+  superset:{ bg:"rgba(0,102,255,0.1)", border:"#0066FF", label:"SUPERSET" },
+  finisher:{ bg:"rgba(0,200,122,0.1)", border:"#00C87A", label:"FINISHER" }
+};
+
+let activeDay = 0;
+const setStates = {};
+
+function getKey(d,b,e,s){ return `d${d}_b${b}_e${e}_s${s}`; }
+
+function toggleSet(d,b,e,s,el){
+  const k = getKey(d,b,e,s);
+  setStates[k] = !setStates[k];
+  if(setStates[k]){
+    el.textContent='✓';
+    el.style.background=days[d].color;
+    el.style.borderColor=days[d].color;
+  } else {
+    el.textContent='';
+    el.style.background='';
+    el.style.borderColor='';
+  }
+}
+
+function resetAllSets(){
+  Object.keys(setStates).forEach(k=>setStates[k]=false);
+  document.querySelectorAll('.set-dot').forEach(dot=>{
+    dot.textContent='';
+    dot.style.background='';
+    dot.style.borderColor='';
+  });
+}
+
+function toggleBlock(id){
+  const body=document.getElementById(id);
+  const chev=document.getElementById('chev_'+id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function selectDay(idx){
+  document.getElementById('panel'+activeDay).classList.remove('active');
+  document.getElementById('btn'+activeDay).classList.remove('active');
+  activeDay=idx;
+  const d=days[idx];
+  document.getElementById('hero').style.borderBottomColor=d.color;
+  const tag=document.getElementById('heroTag');
+  tag.style.background=d.color+'22';
+  tag.style.color=d.color;
+  document.getElementById('panel'+idx).classList.add('active');
+  const btn=document.getElementById('btn'+idx);
+  btn.classList.add('active');
+  btn.style.setProperty('--btn-color',d.color);
+  btn.style.setProperty('--btn-bg',d.color+'22');
+  document.getElementById('dayPanels').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function buildPanel(d,di){
+  let h=`<div class="day-panel" id="panel${di}" style="--day-color:${d.color};--day-glow:${d.glow};">`;
+  h+=`<div class="day-header">
+    <div class="day-pill" style="background:${d.color}22;color:${d.color};">${d.day} • ${d.label}</div>
+    <div class="day-focus bebas">${d.focus}</div>
+    <div class="warmup-box"><div class="warmup-label">Warm-Up</div><div class="warmup-text">${d.warmup}</div></div>
+  </div>`;
+  d.blocks.forEach((block,bi)=>{
+    const ts=typeStyles[block.type];
+    const bid=`block_${di}_${bi}`;
+    h+=`<div class="block">
+      <div class="block-header" onclick="toggleBlock('${bid}')" style="background:${ts.bg};border-left:3px solid ${ts.border};">
+        <div class="block-header-left">
+          <span class="block-type-tag" style="background:${ts.border}22;color:${ts.border};">${ts.label}</span>
+          <span class="block-name">${block.name}</span>
+        </div>
+        <span class="chevron open" id="chev_${bid}">▼</span>
+      </div>
+      <div class="block-body open" id="${bid}">`;
+    if(block.note) h+=`<div class="block-note">${block.note}</div>`;
+    h+=`<div class="ex-table-head"><span>Exercise</span><span>Sets</span><span>Reps</span></div>`;
+    block.exercises.forEach((ex,ei)=>{
+      const n=typeof ex.sets==='number'?ex.sets:parseInt(ex.sets)||1;
+      let dots='';
+      for(let si=0;si<n;si++){
+        const k=getKey(di,bi,ei,si);
+        dots+=`<div class="set-dot" id="dot_${k}" onclick="toggleSet(${di},${bi},${ei},${si},this)"></div>`;
+      }
+      h+=`<div class="ex-row">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          ${ex.note?`<div class="ex-note">${ex.note}</div>`:''}
+          <div class="set-tracker">${dots}</div>
+        </div>
+        <div class="ex-sets" style="color:${d.accent}">${ex.sets}</div>
+        <div class="ex-reps">${ex.reps}</div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+function init(){
+  const grid=document.getElementById('dayGrid');
+  let html='';
+  days.forEach((d,i)=>{
+    const btn=document.createElement('div');
+    btn.className='day-btn'+(i===0?' active':'');
+    btn.id='btn'+i;
+    btn.style.setProperty('--btn-color',d.color);
+    btn.style.setProperty('--btn-bg',d.color+'22');
+    btn.innerHTML=`<span class="icon">${d.icon}</span><div class="day-label">${d.day}</div><div class="weekday">${d.label}</div>`;
+    btn.onclick=()=>selectDay(i);
+    grid.appendChild(btn);
+    html+=buildPanel(d,i);
+  });
+  document.getElementById('dayPanels').innerHTML=html;
+  document.getElementById('panel0').classList.add('active');
+}
+
+init();
+</script>
+</body>
+</html>
